@@ -1,0 +1,18 @@
+# Ambientes virtuais
+.venv/
+venv/
+env/
+
+# Cache do Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Configuracoes do PyCharm
+.idea/
+
+# Banco de dados gerado pelo database.py
+*.db
+
+# Saidas geradas pelos programas
+QUESTAO 2/historico.txt
