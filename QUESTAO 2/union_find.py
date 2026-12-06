@@ -1,5 +1,3 @@
-from xml.dom import minicompat
-
 
 class UnionFind:
 
@@ -81,35 +79,3 @@ class UnionFind:
 
         return self.find(municio1) == self.find(municipio2)
 
-
-
-# # TESTANDO
-#
-#
-# municipios = [1, 2 , 3 ,4 ]
-# print(municipios)
-#
-# uf = UnionFind(municipios)
-# print(f"Grupos iniciais {uf.quantidade_grupos}")
-#
-# print("1 , 2")
-# uf.union(1 , 2)
-# print(f"Grupos restantes: {uf.quantidade_grupos}")
-#
-# print("1 , 3")
-# uf.union(1 , 3)
-# print(f"Grupos restantes {uf.quantidade_grupos}")
-#
-#
-# print("2 , 3")
-# uf.union(2 , 3)
-# print(f"Grupos restantes {uf.quantidade_grupos}")
-#
-#
-# print("2 , 4")
-# uf.union(2 , 4)
-# print(f"Grupos restantes {uf.quantidade_grupos}")
-#
-#
-#
-# print(f"Pais: {uf.pai}")

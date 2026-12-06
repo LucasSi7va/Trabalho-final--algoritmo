@@ -5,13 +5,12 @@ def gerar_historico(historico):
         for decisao in historico:
 
             arquivo.write(
-                f"Conexao: {decisao['origem']} - {decisao['destino']} \n"
+                f"Conexão: {decisao['origem']} - {decisao['destino']}\n"
             )
 
             arquivo.write(
-                f"Custo: {decisao['custo']} \n"
+                f"Custo: {decisao['custo']}\n"
             )
-
 
             arquivo.write(
                 f"Grupos independentes restantes: {decisao['grupos_restantes']}\n\n"

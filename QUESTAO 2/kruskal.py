@@ -35,4 +35,4 @@ def kruskal(municipios, arestas):
 
     grupos = uf.obter_todos_grupos()
 
-    return arvore_minima, custo_total, conectada, grupos , historico
+    return arvore_minima, custo_total, conectada, grupos, historico, uf
