@@ -16,42 +16,34 @@ class BloomFilter:
 
         self.bits = bytearray((self.tamanho + 7) // 8)
 
+    def _posicoes(self, elemento):
+        # UM hash so; as k posicoes saem por double hashing (Kirsch-Mitzenmacher)
+        digest = hashlib.blake2b(elemento.encode("utf-8"), digest_size=16).digest()
+        h1 = int.from_bytes(digest[:8], "little")
+        h2 = int.from_bytes(digest[8:], "little") | 1
+        return h1, h2
+
     def inserir(self, elemento):
+        m = self.tamanho
+        bits = self.bits          # atributo dentro do laco e lento, liga em local
 
-        for i in range(self.quantidade_hash):
-            data = (elemento + str(i)).encode("utf-8")
+        h1, h2 = self._posicoes(elemento)
+        pos = h1 % m
 
-            hash_value = hashlib.sha256(data).digest()
-
-            num = int.from_bytes(hash_value, "big")
-
-            posicao = num % self.tamanho
-
-            byte = posicao // 8
-            bit = posicao % 8
-
-            self.bits[byte] |= (1 << bit)
+        for _ in range(self.quantidade_hash):
+            bits[pos >> 3] |= 1 << (pos & 7)
+            pos = (pos + h2) % m
 
     def consultar(self, elemento):
+        m = self.tamanho
+        bits = self.bits
 
-        for i in range(self.quantidade_hash):
+        h1, h2 = self._posicoes(elemento)
+        pos = h1 % m
 
-
-
-            # para gerar posicao
-            data = (elemento + str(i)).encode("utf-8")
-            hash_value = hashlib.sha256(data).digest()
-            num = int.from_bytes(hash_value, "big")
-            posicao = num % self.tamanho
-
-            # print("Identificador:", elemento)
-            # print("Posição calculada:", posicao)
-
-            byte = posicao // 8
-            bit = posicao % 8
-
-            if not (self.bits[byte] & (1 << bit)):
+        for _ in range(self.quantidade_hash):
+            if not (bits[pos >> 3] & (1 << (pos & 7))):
                 return False
+            pos = (pos + h2) % m
 
         return True
-

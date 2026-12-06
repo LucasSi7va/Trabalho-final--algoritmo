@@ -1,13 +1,33 @@
 from bloom_filter import BloomFilter
 from database import cursor , conexao
+from configuracao import carregar
 import time
 
-quantidade_esperada = int(input("Quantidade esperada de registros: "))
-#porcetagem maxima de falsos positivos que voce aceita
+def contar_identificadores(caminho):
+    """Conta as linhas do historico lendo em blocos, sem carregar o arquivo."""
+    total = 0
+    terminou_com_quebra = True
+    with open(caminho, "rb") as arquivo:
+        while True:
+            bloco = arquivo.read(1 << 20)
+            if not bloco:
+                break
+            total += bloco.count(b"\n")
+            terminou_com_quebra = bloco.endswith(b"\n")
+    if not terminou_com_quebra:
+        total += 1
+    return total
+
+arquivos = carregar()
+
+quantidade_esperada = arquivos["quantidade_esperada"]
+if quantidade_esperada is None:
+    quantidade_esperada = contar_identificadores(arquivos["historico"])
 
 if quantidade_esperada <= 0:
     raise ValueError("A quantidade deve ser maior que zero.")
 
+#porcetagem maxima de falsos positivos que voce aceita
 taxa_falsos_positivos = float(input("Taxa de falsos positivos (%): ")) / 100
 
 if not 0 < taxa_falsos_positivos < 1:
@@ -21,7 +41,7 @@ bloom = BloomFilter(quantidade_esperada, taxa_falsos_positivos)
 cursor.execute("DELETE FROM registros")
 
 #Ler histórico e inserir palavras
-with open("historico.txt", "r", encoding="utf-8") as arquivo:
+with open(arquivos["historico"], "r", encoding="utf-8") as arquivo:
 
     for linha in arquivo:
         identificador = linha.lower().strip()
@@ -50,10 +70,6 @@ verificacoes_definitivas = 0
 falsos_positivos = 0
 tempo_consultas = 0
 
-#teste
-    # cursor.execute("SELECT COUNT(*) FROM registros")
-    # print(cursor.fetchall()[0])
-
 
 print("\n===== MENU DE CONSULTAS =====")
 print("1 - Consulta individual")
@@ -68,6 +84,10 @@ if opcao == "1":
     inicio_consultas = time.perf_counter()
 
     total_consultas += 1
+
+
+    print(f"\n{identificador.upper()}")
+
 
     if bloom.consultar(identificador):
         print("Classificação: POSSIVELMENTE_CONHECIDO")
@@ -100,7 +120,7 @@ elif opcao == "2":
 
     inicio_consultas = time.perf_counter()
 
-    with open("consultas.txt", "r", encoding="utf-8") as arquivo:
+    with open(arquivos["consultas"], "r", encoding="utf-8") as arquivo:
 
         for linha in arquivo:
             identificador = linha.strip().lower()
@@ -151,10 +171,8 @@ elif opcao == "2":
 
 else:
     print("Opção inválida.")
-
-
-
-
+    conexao.close()
+    raise SystemExit
 
 taxa_real_falsos_positivos = 0
 

@@ -1,6 +1,10 @@
 import sqlite3
 
-conexao = sqlite3.connect("historico.db")
+from configuracao import carregar
+
+arquivos = carregar()
+
+conexao = sqlite3.connect(arquivos["banco"])
 
 cursor = conexao.cursor()
 
